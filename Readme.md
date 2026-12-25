@@ -44,6 +44,24 @@ images/            → Hangman images (hm0.png → hm7.png)
 3. Make sure `images/` folder is in project root
 4. Run `HangmanGame.java`
 
+## 🌐 Browser Version
+
+A browser-friendly version is available in the `web/` folder. It includes the same four categories and word and hint data as the Java game, with an inline vector Hangman illustration that progresses with each miss.
+
+### Run locally
+
+Double-click `run-browser-game.bat` on Windows, or run `BrowserGameServer` from IntelliJ. It serves the `web/` folder locally and opens `http://127.0.0.1:8000/`, so the address bar shows no local folder or HTML filename. Keep the run window open while playing; stop it with Ctrl+C in the batch window or IntelliJ's Stop button. Opening `web/index.html` directly will still show its local file path in the address bar.
+
+The game does not need a build step, an external backend, or the Java game's `images/` folder; its Hangman drawing is built into the page. The launcher uses the project's Java 21 runtime.
+
+The browser version includes category selection, a 60-second timer, seven wrong guesses, one clue hint per round (with a five-second timer penalty), clickable letters, and keyboard input.
+
+The Swing game follows the same round rules and now includes an on-screen alphabet keyboard as well as physical keyboard input. Non-letter characters in answers, such as the numbers in `XUV500`, are shown automatically. IntelliJ has a shared `Hangman Swing` run configuration for launching it.
+
+## 🧪 Unit Tests
+
+The project uses Maven to manage JUnit Jupiter and Mockito. In IntelliJ, reload the Maven project after opening `pom.xml`, then run `BrowserGameServerTest` from the `test/` folder or run `test` from the Maven tool window. The existing Java source layout stays in `src/`.
+
 ---
 
 ## 🎮 Gameplay

@@ -28,6 +28,10 @@ public class HangmanGame extends JPanel {
     String category;
     JLabel hintLabel;
     JButton restartBtn, menuBtn;
+    JButton hintBtn;
+    JPanel keyboardPanel;
+    Map<Character, JButton> keyboardButtons = new LinkedHashMap<>();
+    String message = "Pick a letter to begin.";
     JFrame parentFrame;
 
     // Animations
@@ -51,25 +55,8 @@ public class HangmanGame extends JPanel {
 
         addKeyListener(new KeyAdapter() {
             public void keyTyped(KeyEvent e) {
-
-                if (gameOver || gameWon) return;
-
                 char ch = Character.toUpperCase(e.getKeyChar());
-
-                if (ch >= 'A' && ch <= 'Z' && !guessed.contains(ch)) {
-
-                    guessed.add(ch);
-
-                    if (!word.contains(String.valueOf(ch))) {
-                        tries--;
-                        animateHangman();
-                    } else {
-                        popAnimation.put(ch, 10);
-                    }
-
-                    checkGameState();
-                    repaint();
-                }
+                guessLetter(ch);
             }
         });
 
@@ -90,7 +77,9 @@ public class HangmanGame extends JPanel {
                 if (timeLeft <= 0) {
                     timeLeft = 0;
                     gameOver = true;
+                    message = "Time is up. The word was " + word + ".";
                     showButtons();
+                    updateKeyboard();
                     animateGameOver();
                     gameTimer.stop();
                 }
@@ -164,6 +153,68 @@ public class HangmanGame extends JPanel {
         add(menuBtn);
     }
 
+    JPanel createKeyboardPanel() {
+        keyboardPanel = new JPanel(new GridLayout(4, 1, 0, 2));
+        keyboardPanel.setBorder(BorderFactory.createEmptyBorder(8, 90, 12, 90));
+        keyboardPanel.setBackground(new Color(255, 250, 242));
+
+        String[] rows = {"ABCDEFG", "HIJKLMN", "OPQRSTU", "VWXYZ"};
+        for (String row : rows) {
+            JPanel keyRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 3));
+            keyRow.setOpaque(false);
+            for (char letter : row.toCharArray()) {
+                JButton key = new JButton(String.valueOf(letter));
+                key.setPreferredSize(new Dimension(44, 40));
+                key.setFocusable(false);
+                key.setFont(new Font("Arial", Font.BOLD, 16));
+                key.setBackground(Color.WHITE);
+                key.setForeground(new Color(55, 75, 60));
+                key.setBorder(BorderFactory.createLineBorder(new Color(220, 222, 213)));
+                key.addActionListener(e -> guessLetter(letter));
+                keyboardButtons.put(letter, key);
+                keyRow.add(key);
+            }
+            keyboardPanel.add(keyRow);
+        }
+        return keyboardPanel;
+    }
+
+    void updateKeyboard() {
+        for (Map.Entry<Character, JButton> entry : keyboardButtons.entrySet()) {
+            char letter = entry.getKey();
+            JButton key = entry.getValue();
+            key.setEnabled(!gameOver && !gameWon && !guessed.contains(letter));
+            if (guessed.contains(letter) && !word.contains(String.valueOf(letter))) {
+                key.setBackground(new Color(249, 233, 224));
+                key.setForeground(new Color(180, 105, 76));
+            } else if (guessed.contains(letter)) {
+                key.setBackground(new Color(232, 239, 229));
+                key.setForeground(new Color(68, 103, 75));
+            } else {
+                key.setBackground(Color.WHITE);
+                key.setForeground(new Color(55, 75, 60));
+            }
+        }
+    }
+
+    void guessLetter(char letter) {
+        char ch = Character.toUpperCase(letter);
+        if (gameOver || gameWon || ch < 'A' || ch > 'Z' || !guessed.add(ch)) return;
+
+        if (!word.contains(String.valueOf(ch))) {
+            tries--;
+            message = "That letter is not in the word. Keep going.";
+            animateHangman();
+        } else {
+            message = "Good guess. Keep it going!";
+            popAnimation.put(ch, 10);
+        }
+
+        checkGameState();
+        updateKeyboard();
+        repaint();
+    }
+
     void showButtons() {
         restartBtn.setVisible(true);
         menuBtn.setVisible(true);
@@ -176,6 +227,7 @@ public class HangmanGame extends JPanel {
         gameOver = false;
         gameWon = false;
         timeLeft = 60;
+        message = "Pick a letter to begin.";
 
         // 🔥 reset animations
         hangmanAlpha = 1f;
@@ -183,7 +235,9 @@ public class HangmanGame extends JPanel {
         popAnimation.clear();
 
         loadWord();
-        hintLabel.setText("Hints left: " + hintsLeft);
+        hintLabel.setText("Hint: 1 left · costs 5s");
+        hintBtn.setText("USE A HINT");
+        hintBtn.setEnabled(true);
 
         restartBtn.setVisible(false);
         menuBtn.setVisible(false);
@@ -191,46 +245,47 @@ public class HangmanGame extends JPanel {
         if (gameTimer != null) gameTimer.stop();
         startTimer();
 
+        updateKeyboard();
         requestFocusInWindow();
         repaint();
     }
 
     void goToMenu() {
+        if (!gameOver && !gameWon) {
+            int leave = JOptionPane.showConfirmDialog(this,
+                    "Return to categories? Your current round will be lost.",
+                    "Leave this round?", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (leave != JOptionPane.YES_OPTION) return;
+        }
+        if (gameTimer != null) gameTimer.stop();
         parentFrame.dispose();
         main(null);
     }
 
     void checkGameState() {
-
         if (tries <= 0) {
             gameOver = true;
+            message = "Out of chances. The word was " + word + ".";
             showButtons();
             animateGameOver();
             gameTimer.stop();
+            return;
         }
 
-        boolean won = true;
-        for (char c : word.toCharArray()) {
-            if (!guessed.contains(c)) {
-                won = false;
-                break;
-            }
-        }
-
-        if (won) {
+        if (Word.isSolved(word, guessed)) {
             gameWon = true;
+            message = "You found every letter. Nice work!";
             showButtons();
             animateGameOver();
             gameTimer.stop();
         }
+        updateKeyboard();
     }
 
     void useHint() {
-
         if (gameOver || gameWon) return;
 
         if (hintsLeft == 0) {
-            JOptionPane.showMessageDialog(this, "No hints left!");
             return;
         }
 
@@ -241,27 +296,21 @@ public class HangmanGame extends JPanel {
                     " | Ends with: " + word.charAt(word.length() - 1);
         }
 
-        JOptionPane.showMessageDialog(this, "Hint: " + hintText);
-
-        List<Character> hidden = new ArrayList<>();
-
-        for (char c : word.toCharArray()) {
-            if (!guessed.contains(c)) hidden.add(c);
-        }
-
-        if (!hidden.isEmpty()) {
-            char reveal = hidden.get(new Random().nextInt(hidden.size()));
-            guessed.add(reveal);
-            popAnimation.put(reveal, 10);
-        }
-
         hintsLeft--;
-        tries--;
-
-        animateHangman();
-        hintLabel.setText("Hints left: " + hintsLeft);
-
-        checkGameState();
+        timeLeft = Math.max(0, timeLeft - 5);
+        hintLabel.setText("Hint used · 5 seconds deducted");
+        hintBtn.setText("HINT USED");
+        hintBtn.setEnabled(false);
+        if (timeLeft == 0) {
+            gameOver = true;
+            message = "Time is up. The hint penalty used your last seconds.";
+            showButtons();
+            updateKeyboard();
+            gameTimer.stop();
+            animateGameOver();
+        } else {
+            message = "Hint: " + hintText + " (5 seconds used)";
+        }
         repaint();
     }
 
@@ -271,7 +320,8 @@ public class HangmanGame extends JPanel {
 
         Graphics2D g2 = (Graphics2D) g;
 
-        g2.setColor(new Color(255, 200, 150));
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setColor(new Color(248, 245, 239));
         g2.fillRect(0, 0, getWidth(), getHeight());
 
         // Title
@@ -286,7 +336,7 @@ public class HangmanGame extends JPanel {
         // Centered Word
         StringBuilder display = new StringBuilder();
         for (char c : word.toCharArray()) {
-            display.append(guessed.contains(c) ? c + " " : "_ ");
+            display.append(!Character.isLetter(c) || guessed.contains(c) ? c + " " : "_ ");
         }
 
         g2.setFont(new Font("TimesRoman", Font.BOLD, 50));
@@ -295,6 +345,12 @@ public class HangmanGame extends JPanel {
         int startX = (width / 2) - (textWidth / 2) + 100;
 
         g2.drawString(display.toString(), startX, 250);
+
+        g2.setColor(new Color(75, 91, 76));
+        g2.setFont(new Font("Arial", Font.BOLD, 19));
+        FontMetrics messageMetrics = g2.getFontMetrics();
+        int messageX = width / 2 + 100 - messageMetrics.stringWidth(message) / 2;
+        g2.drawString(message, messageX, 310);
 
         g2.setFont(new Font("Arial", Font.PLAIN, 25));
         g2.drawString("Word has " + word.length() + " letters", 550, 200);
@@ -332,7 +388,7 @@ public class HangmanGame extends JPanel {
             } else if (timeLeft == 0) {
                 gFade.drawString("TIME'S UP! YOU LOST!", 250, 220);
             } else {
-                gFade.drawString("MAN IS DEAD! YOU LOST!", 250, 220);
+                gFade.drawString("OUT OF CHANCES!", 340, 220);
             }
 
             gFade.setFont(new Font("Arial", Font.PLAIN, 35));
@@ -367,40 +423,55 @@ public class HangmanGame extends JPanel {
         JFrame frame = new JFrame("HANGMAN GAME");
         frame.setLayout(new BorderLayout());
 
-        JLabel hintLabel = new JLabel("Hints left: 1");
-        JButton hintBtn = new JButton("HINT");
-        hintBtn.setFocusable(false);
-
+        JLabel hintLabel = new JLabel("Hint: 1 left · costs 5s");
         HangmanGame game = new HangmanGame(category, hintLabel, frame);
 
-        hintBtn.addActionListener(e -> game.useHint());
+        game.hintBtn = new JButton("USE A HINT");
+        game.hintBtn.setFocusable(false);
+        game.hintBtn.addActionListener(e -> game.useHint());
 
         JButton menuBtnTop = new JButton("⬅ MAIN MENU");
         menuBtnTop.setFocusable(false);
-        menuBtnTop.addActionListener(e -> {
-            frame.dispose();
-            main(null);
-        });
+        menuBtnTop.addActionListener(e -> game.goToMenu());
 
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.add(menuBtnTop, BorderLayout.WEST);
 
         JPanel hintPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         hintPanel.add(hintLabel);
-        hintPanel.add(hintBtn);
+        hintPanel.add(game.hintBtn);
         topPanel.add(hintPanel, BorderLayout.EAST);
 
         frame.add(topPanel, BorderLayout.NORTH);
-        frame.add(game, BorderLayout.CENTER);
+        JPanel playArea = new JPanel(new BorderLayout());
+        playArea.add(game, BorderLayout.CENTER);
+        playArea.add(game.createKeyboardPanel(), BorderLayout.SOUTH);
+        frame.add(playArea, BorderLayout.CENTER);
 
         frame.addWindowListener(new WindowAdapter() {
             public void windowOpened(WindowEvent e) {
                 game.requestFocusInWindow();
             }
+
+            public void windowClosing(WindowEvent e) {
+                if (game.gameOver || game.gameWon) {
+                    frame.dispose();
+                    return;
+                }
+                int leave = JOptionPane.showConfirmDialog(frame,
+                        "Exit this round and close Hangman?",
+                        "Exit game?", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+                if (leave == JOptionPane.YES_OPTION) {
+                    game.gameTimer.stop();
+                    frame.dispose();
+                }
+            }
         });
 
-        frame.setSize(1200, 750);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        frame.pack();
+        frame.setMinimumSize(new Dimension(1050, 820));
+        frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
 }
