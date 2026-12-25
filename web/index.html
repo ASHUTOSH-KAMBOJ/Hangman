@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ef">
+  <title>Hangman</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" id="brand-link" href="#home" aria-label="Hangman home"><span class="brand-mark">H</span> Hangman</a>
+      <span class="top-note">A classic word game</span>
+    </header>
+
+    <section class="screen home-screen" id="home-screen">
+      <div class="hero-copy">
+        <p class="eyebrow">Ready when you are</p>
+        <h1>Find the word.<br><em>Save the day.</em></h1>
+        <p class="hero-description">Choose a category and guess the hidden word one letter at a time. You have seven wrong guesses and one minute.</p>
+        <label class="category-label" for="category-select">Choose a category</label>
+        <select id="category-select">
+          <option value="fruits">Fruits</option>
+          <option value="vegetables">Vegetables</option>
+          <option value="cars">Cars</option>
+          <option value="cricket">Cricket</option>
+        </select>
+        <button class="primary-button" id="start-button" type="button">Start playing <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-note">A LITTLE<br>WORD PLAY</div>
+        <svg class="hero-hangman" viewBox="0 0 320 280" aria-hidden="true">
+          <path d="M51 247h212M91 247V38h115v8M206 46v25" />
+          <circle cx="206" cy="92" r="21" />
+          <path d="M206 113v58m0-43-31 27m31-27 31 27m-31 46-28 43m28-43 28 43" />
+        </svg>
+        <div class="art-doodle">?</div>
+        <p>Take a guess.<br>Trust your instincts.</p>
+      </div>
+    </section>
+
+    <section class="screen game-screen" id="game-screen" hidden>
+      <div class="game-heading">
+        <button class="text-button" id="home-button" type="button"><span aria-hidden="true">←</span> Categories</button>
+        <div class="heading-main">
+          <div><p class="eyebrow">Your round</p><h1 id="category-title">Fruits</h1></div>
+          <div class="timer" id="timer" aria-live="off"><span aria-hidden="true">◷</span> <span id="time-left">60</span>s</div>
+        </div>
+      </div>
+
+      <div class="game-layout">
+        <section class="hangman-panel" aria-label="Hangman progress">
+          <div class="stage-label"><span>CHANCES</span><strong id="chances-left">7</strong></div>
+          <svg class="hangman-art" viewBox="0 0 320 280" role="img" aria-labelledby="hangman-title hangman-desc">
+            <title id="hangman-title">Hangman drawing</title>
+            <desc id="hangman-desc">A gallows with no figure yet.</desc>
+            <path class="rope" d="M206 46v25" />
+            <path class="gallows" d="M51 247h212M91 247V38h115v8" />
+            <circle class="figure figure-head" data-part="0" cx="206" cy="92" r="21" />
+            <path class="figure figure-body" data-part="1" d="M206 113v58" />
+            <path class="figure figure-limb" data-part="2" d="m206 128-31 27" />
+            <path class="figure figure-limb" data-part="3" d="m206 128 31 27" />
+            <path class="figure figure-limb" data-part="4" d="m206 171-28 43" />
+            <path class="figure figure-limb" data-part="5" d="m206 171 28 43" />
+            <path class="figure figure-face" data-part="6" d="m198 91 5 5m0-5-5 5m12-5 5 5m0-5-5 5m-10 9q7 6 14 0" />
+          </svg>
+          <div class="stage-track" id="stage-track" aria-label="Seven chances remaining"></div>
+          <p class="panel-caption" id="panel-caption">A fresh start. Make your first guess.</p>
+        </section>
+
+        <section class="guess-panel" aria-label="Guess the word">
+          <div class="round-meta"><span id="word-length">0 letters</span><span class="meta-dot"></span><span id="guesses-count">0 guesses</span></div>
+          <p class="message" id="message" role="status" aria-live="polite">Pick a letter to begin.</p>
+          <div class="word-slots" id="word-slots" aria-label="Hidden word"></div>
+          <div class="keyboard" id="keyboard" aria-label="Choose a letter"></div>
+          <div class="guess-footer">
+            <div class="wrong-box"><span>Missed letters</span><strong id="missed-letters">None yet</strong></div>
+            <button class="hint-button" id="hint-button" type="button"><span aria-hidden="true">✳</span> Use a hint <small id="hint-count">1 left · −5s</small></button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="footer"><span>Take your time. Pick a good letter.</span><span>HANGMAN · WORD GAME</span></footer>
+  </main>
+
+  <dialog class="result-dialog" id="result-dialog" aria-labelledby="result-title">
+    <button class="dialog-close" id="close-dialog" type="button" aria-label="Close result">×</button>
+    <p class="eyebrow" id="result-eyebrow">Round complete</p>
+    <h2 id="result-title">Nice work!</h2>
+    <p class="result-copy" id="result-copy"></p>
+    <div class="result-actions"><button class="primary-button" id="play-again" type="button">Play again <span aria-hidden="true">→</span></button><button class="text-button" id="back-to-categories" type="button">Choose category</button></div>
+  </dialog>
+
+  <dialog class="result-dialog confirm-dialog" id="exit-dialog" aria-labelledby="exit-title">
+    <p class="eyebrow">Leave this round?</p>
+    <h2 id="exit-title">Head back home?</h2>
+    <p class="result-copy">Your current word and guesses will be lost if you leave now.</p>
+    <div class="result-actions exit-actions">
+      <button class="primary-button" id="confirm-exit" type="button">Exit game <span aria-hidden="true">→</span></button>
+      <button class="text-button" id="cancel-exit" type="button">Keep playing</button>
+    </div>
+  </dialog>
+</body>
+</html>

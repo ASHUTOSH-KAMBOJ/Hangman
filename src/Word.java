@@ -28,6 +28,16 @@ public class Word {
 
     public static Map<String, String> hintsMap = new HashMap<>();
 
+    public static boolean isSolved(String answer, Set<Character> guessedLetters) {
+        for (char character : answer.toCharArray()) {
+            if (Character.isLetter(character)
+                    && !guessedLetters.contains(Character.toUpperCase(character))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     static {
         hintsMap.put("APPLE", "Keeps the doctor away");
         hintsMap.put("MANGO", "King of fruits in India");
@@ -47,6 +57,8 @@ public class Word {
         hintsMap.put("CHEEKU", "Brown sweet fruit also called sapodilla");
         hintsMap.put("LIME", "Small green citrus fruit");
         hintsMap.put("BLUEBERRY", "Tiny blue fruit rich in antioxidants");
+        hintsMap.put("STRAWBERRY", "A red fruit with tiny seeds on its skin");
+        hintsMap.put("COCONUT", "A tropical fruit with a hard shell");
         hintsMap.put("BALENO", "Popular premium hatchback by Maruti");
         hintsMap.put("SWIFT", "Sporty and famous Maruti hatchback");
         hintsMap.put("ALTO", "Budget-friendly small city car");
