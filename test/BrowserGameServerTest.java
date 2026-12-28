@@ -90,6 +90,15 @@ class BrowserGameServerTest {
         assertEquals("text/javascript; charset=utf-8", BrowserGameServer.contentType(Path.of("game.js")));
     }
 
+    @Test
+    void mapsAllSupportedAndUnknownFileTypes() {
+        assertEquals("text/html; charset=utf-8", BrowserGameServer.contentType(Path.of("index.HTML")));
+        assertEquals("text/css; charset=utf-8", BrowserGameServer.contentType(Path.of("styles.css")));
+        assertEquals("image/svg+xml", BrowserGameServer.contentType(Path.of("gallows.svg")));
+        assertEquals("image/png", BrowserGameServer.contentType(Path.of("image.png")));
+        assertEquals("application/octet-stream", BrowserGameServer.contentType(Path.of("file.bin")));
+    }
+
     private void givenRequest(String method, String path) {
         when(exchange.getRequestMethod()).thenReturn(method);
         when(exchange.getRequestURI()).thenReturn(URI.create(path));
