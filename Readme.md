@@ -39,10 +39,10 @@ images/            → Hangman images (hm0.png → hm7.png)
 
 ## ▶️ How to Run
 
-1. Clone the repository
-2. Open in IntelliJ / Eclipse
-3. Make sure `images/` folder is in project root
-4. Run `HangmanGame.java`
+This project uses Gradle and Java 21.
+Open the project in IntelliJ and load it as a Gradle project. To resync an already-open project, use the Gradle tool window's reload button.
+Run the Swing game with `gradlew.bat run` on Windows (or `./gradlew run` on macOS/Linux). Run the browser version with `gradlew.bat runBrowser` (or `./gradlew runBrowser`). 
+The browser task opens `http://127.0.0.1:8000/`. Run the test suite with `gradlew.bat test` (or `./gradlew test`).
 
 ## 🌐 Browser Version
 
@@ -50,9 +50,9 @@ A browser-friendly version is available in the `web/` folder. It includes the sa
 
 ### Run locally
 
-Double-click `run-browser-game.bat` on Windows, or run `BrowserGameServer` from IntelliJ. It serves the `web/` folder locally and opens `http://127.0.0.1:8000/`, so the address bar shows no local folder or HTML filename. Keep the run window open while playing; stop it with Ctrl+C in the batch window or IntelliJ's Stop button. Opening `web/index.html` directly will still show its local file path in the address bar.
+Double-click `run-browser-game.bat` on Windows to start the Gradle browser task. It serves the `web/` folder locally and opens `http://127.0.0.1:8000/`, so the address bar shows no local folder or HTML filename. Keep the run window open while playing; press Ctrl+C in the batch window to stop the server. Opening `web/index.html` directly will still show its local file path in the address bar.
 
-The game does not need a build step, an external backend, or the Java game's `images/` folder; its Hangman drawing is built into the page. The launcher uses the project's Java 21 runtime.
+The game does not need an external backend or the Java game's `images/` folder; its Hangman drawing is built into the page.
 
 The browser version includes category selection, a 60-second timer, seven wrong guesses, one clue hint per round (with a five-second timer penalty), clickable letters, and keyboard input.
 
@@ -60,7 +60,7 @@ The Swing game follows the same round rules and now includes an on-screen alphab
 
 ## 🧪 Unit Tests
 
-The project uses Maven to manage JUnit Jupiter and Mockito. In IntelliJ, reload the Maven project after opening `pom.xml`, then run `BrowserGameServerTest` from the `test/` folder or run `test` from the Maven tool window. The existing Java source layout stays in `src/`.
+The JUnit and Mockito tests are in the existing `test/` folder and run with the Gradle `test` task.
 
 ---
 
