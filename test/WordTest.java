@@ -9,6 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WordTest {
     @Test
+    void recognizesCompleteWordsWithRepeatedLettersAndPunctuation() {
+        assertTrue(Word.isSolved("APPLE", Set.of('A', 'P', 'L', 'E')));
+        assertTrue(Word.isSolved("xuv500", Set.of('X', 'U', 'V')));
+        assertTrue(Word.isSolved("", Set.of()));
+        assertFalse(Word.isSolved("APPLE", Set.of('A', 'P', 'L')));
+    }
+
+    @Test
     void allWordsHaveAClueForTheHintButton() {
         Stream.of(Word.fruitList, Word.vegList, Word.carList, Word.cricketList)
                 .flatMap(List::stream)

@@ -62,6 +62,10 @@ The Swing game follows the same round rules and now includes an on-screen alphab
 
 The JUnit and Mockito tests are in the existing `test/` folder and run with the Gradle `test` task.
 
+JaCoCo measures Java line coverage. On Windows, run `gradlew.bat jacocoTestReport` to run tests and generate the HTML report in `build/reports/jacoco/test/html/index.html`. Run `gradlew.bat check` to enforce the minimum 85% overall line coverage. On macOS or Linux, use `./gradlew` in place of `gradlew.bat`.
+
+The JavaScript browser game is outside this Java coverage measurement.
+
 ---
 
 ## 🎮 Gameplay

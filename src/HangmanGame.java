@@ -51,6 +51,9 @@ public class HangmanGame extends JPanel {
         loadWord();
         loadImages();
         addButtons();
+        hintBtn = new JButton("USE A HINT");
+        hintBtn.setFocusable(false);
+        hintBtn.addActionListener(e -> useHint());
         startTimer();
 
         addKeyListener(new KeyAdapter() {
@@ -412,7 +415,7 @@ public class HangmanGame extends JPanel {
                 options[0]);
 
         if (choice == -1) {
-            System.exit(0);
+            return;
         }
 
         String category = "fruits";
@@ -425,10 +428,6 @@ public class HangmanGame extends JPanel {
 
         JLabel hintLabel = new JLabel("Hint: 1 left · costs 5s");
         HangmanGame game = new HangmanGame(category, hintLabel, frame);
-
-        game.hintBtn = new JButton("USE A HINT");
-        game.hintBtn.setFocusable(false);
-        game.hintBtn.addActionListener(e -> game.useHint());
 
         JButton menuBtnTop = new JButton("⬅ MAIN MENU");
         menuBtnTop.setFocusable(false);
